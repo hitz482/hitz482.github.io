@@ -150,7 +150,13 @@ ul, ol { margin: 0; padding: 0; }
 .tool h3 a { text-decoration: none; }
 
 /* about, contact */
-.about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(24px, 5vw, 72px); align-items: start; }
+.about { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 24px clamp(32px, 6vw, 88px); align-items: start; }
+.about h2 { grid-column: 1 / -1; }
+.facts { margin: 0; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); padding: 6px 22px; }
+.facts div { padding: 13px 0; border-bottom: 1px solid var(--border); }
+.facts div:last-child { border-bottom: 0; }
+.facts dt { font-size: 14px; color: var(--muted); }
+.facts dd { margin: 2px 0 0; font-size: 16px; line-height: 1.45; }
 .contact { text-align: left; }
 .contact h2 { font-size: clamp(32px, 4.6vw, 52px); margin-bottom: 16px; }
 .contact__links { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 32px 0 0; font: 400 15px/1.6 var(--mono); }
@@ -250,12 +256,10 @@ ul, ol { margin: 0; padding: 0; }
 .about h2 { font-size: clamp(28px, 3.4vw, 40px); }
 .about__body p { color: var(--text-2); font-size: 17px; max-width: 62ch; }
 .about__body p:last-child { margin-bottom: 0; }
-.about__body .about__lead { color: var(--text); font-size: clamp(19px, 2vw, 23px); line-height: 1.5; }
+.about__body .about__lead { color: var(--text); font-size: clamp(21px, 2.3vw, 28px); line-height: 1.4; font-weight: 500; }
 .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(24px, 4vw, 48px); margin: clamp(36px, 5vw, 56px) 0 32px; padding-top: 32px; border-top: 1px solid var(--border); }
 .principles dt { font-weight: 600; font-size: 18px; margin-bottom: 6px; }
 .principles dd { margin: 0; color: var(--text-2); font-size: 16px; }
-.about__tools { color: var(--text-2); margin: 0; }
-.about__tools b { color: var(--text); font-weight: 500; }
 
 /* motion: calm, opt-out */
 .js .reveal { opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease; }
@@ -288,6 +292,7 @@ ul, ol { margin: 0; padding: 0; }
   .case { border-right: 0; }
   .case:nth-last-child(-n+2) { border-bottom: 1px solid var(--border); }
   .case:last-child { border-bottom: 0; }
+  .facts { padding: 4px 18px; }
   .role, .principles { grid-template-columns: 1fr; }
   .hero__grid { grid-template-columns: 1fr; }
   .stats__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
