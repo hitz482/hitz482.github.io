@@ -158,6 +158,7 @@ ul, ol { margin: 0; padding: 0; }
 
 /* independent */
 .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.tools--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tool { border: 1px solid var(--border); border-radius: var(--r); padding: 20px 20px 24px; background: var(--surface); display: flex; flex-direction: column; gap: 10px; }
 .tool h3 { font-size: 20px; }
 .tool p { color: var(--text-2); font-size: 15px; margin: 0; }
