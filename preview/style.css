@@ -81,6 +81,7 @@ ul, ol { margin: 0; padding: 0; }
 .hero__loc { margin: 18px 0 0; font: 400 14px/1.5 var(--mono); color: var(--muted); }
 
 .work__feature.work__feature--rev { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); border-top: 1px solid var(--border); padding-top: clamp(40px, 6vw, 72px); }
+.work__feature--line { border-top: 1px solid var(--border); padding-top: clamp(40px, 6vw, 72px); }
 .more { color: var(--text-2); margin: 0; }
 .stats { border-top: 1px solid var(--border); }
 .stats__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }

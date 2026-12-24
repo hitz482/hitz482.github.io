@@ -42,6 +42,7 @@
   if (reel) {
     const clips = [
       ['NNx7tQpRFV0', 11, 29, 'The Cursed Hour', 'Co-op horror on Steam, Unreal', 'cursed-3.jpg'],
+      ['q7uJzIs1DbQ', 9.5, 23, 'FINAL CUT (NOT FINAL)', 'Epic AI MegaJam 2026 entry, Unreal', 'final-cut.jpg'],
       ['omyN94HxDB8', 76, 90, 'Space Wars', 'Multiplayer space prototype, Unreal', 'proto-space.jpg'],
       ['JrFEw-OiJsM', 29, 42, 'Ktrl Smash', 'Online arena brawler, Unity', 'ktrl-2.jpg'],
       ['yQ0lV96mrG4', 21, 38, 'Vehicle Racing', 'Racing prototype, Unreal', 'proto-racing.jpg']
