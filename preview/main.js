@@ -39,7 +39,7 @@
 
   /* opening reel: short moments from the real trailers, one after another */
   const reel = document.getElementById('reel');
-  if (reel && !calm) {
+  if (reel) {
     const clips = [
       ['JrFEw-OiJsM', 32, 42, 'Ktrl Smash', 'Online arena brawler, Unity', 'ktrl-2.jpg'],
       ['omyN94HxDB8', 79, 90, 'Space Wars', 'Multiplayer space prototype, Unreal', 'proto-space.jpg'],
@@ -64,9 +64,11 @@
         }
       });
     };
-    btn.addEventListener('click', () => { paused = !paused; paused ? yt.pauseVideo() : yt.playVideo(); btn.textContent = paused ? 'Play' : 'Pause'; });
+    let started = false;
+    const start = () => { started = true; btn.hidden = true; btn.textContent = 'Pause'; const api = document.createElement('script'); api.src = 'https://www.youtube.com/iframe_api'; document.head.append(api); };
+    btn.addEventListener('click', () => { if (!started) return start(); paused = !paused; paused ? yt.pauseVideo() : yt.playVideo(); btn.textContent = paused ? 'Play' : 'Pause'; });
     new IntersectionObserver((en) => { visible = en[0].isIntersecting; if (yt && yt.pauseVideo && !paused) visible ? yt.playVideo() : yt.pauseVideo(); }, { threshold: 0.2 }).observe(reel);
-    const api = document.createElement('script'); api.src = 'https://www.youtube.com/iframe_api'; document.head.append(api);
+    if (calm) { btn.textContent = 'Play reel'; btn.hidden = false; } else start();
   }
 
   const items = document.querySelectorAll('.reveal');
