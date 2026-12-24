@@ -41,15 +41,15 @@
   const reel = document.getElementById('reel');
   if (reel) {
     const clips = [
-      ['JrFEw-OiJsM', 32, 42, 'Ktrl Smash', 'Online arena brawler, Unity', 'ktrl-2.jpg'],
-      ['omyN94HxDB8', 79, 90, 'Space Wars', 'Multiplayer space prototype, Unreal', 'proto-space.jpg'],
-      ['NNx7tQpRFV0', 15, 29, 'The Cursed Hour', 'Co-op horror on Steam, Unreal', 'cursed-1-800.jpg'],
-      ['yQ0lV96mrG4', 24, 40, 'Vehicle Racing', 'Racing prototype, Unreal', 'proto-racing.jpg']
+      ['NNx7tQpRFV0', 11, 29, 'The Cursed Hour', 'Co-op horror on Steam, Unreal', 'cursed-3.jpg'],
+      ['omyN94HxDB8', 76, 90, 'Space Wars', 'Multiplayer space prototype, Unreal', 'proto-space.jpg'],
+      ['JrFEw-OiJsM', 29, 42, 'Ktrl Smash', 'Online arena brawler, Unity', 'ktrl-2.jpg'],
+      ['yQ0lV96mrG4', 21, 38, 'Vehicle Racing', 'Racing prototype, Unreal', 'proto-racing.jpg']
     ];
     const poster = reel.querySelector('.reel__poster'), video = reel.querySelector('.reel__video');
     const name = reel.querySelector('b'), what = reel.querySelector('.reel__now span'), link = reel.querySelector('.reel__link'), btn = reel.querySelector('.reel__pause');
     const dir = poster.getAttribute('src').replace(/[^/]*$/, '');
-    let n = 0, yt, paused = false, visible = true, errors = 0;
+    let n = 0, yt, paused = false, visible = true, errors = 0, shown = -1;
     const label = () => { const c = clips[n]; name.textContent = c[3]; what.textContent = c[4]; link.href = 'https://www.youtube.com/watch?v=' + c[0]; poster.src = dir + c[5]; poster.alt = 'Gameplay from ' + c[3]; };
     const load = () => { video.classList.remove('is-on'); label(); yt.loadVideoById({ videoId: clips[n][0], startSeconds: clips[n][1] }); };
     const next = () => { n = (n + 1) % clips.length; load(); };
@@ -59,7 +59,7 @@
         playerVars: { autoplay: 1, mute: 1, controls: 0, playsinline: 1, rel: 0, disablekb: 1, fs: 0, iv_load_policy: 3, start: clips[0][1] },
         events: {
           onReady: () => { yt.mute(); yt.playVideo(); yt.getIframe().title = 'Gameplay reel'; yt.getIframe().tabIndex = -1; btn.hidden = false; setInterval(() => { if (!paused && visible && yt.getCurrentTime && yt.getVideoUrl().includes(clips[n][0]) && yt.getCurrentTime() >= clips[n][2]) next(); }, 250); },
-          onStateChange: (e) => { if (e.data === 1) setTimeout(() => video.classList.add('is-on'), 300); if (e.data === 0) next(); },
+          onStateChange: (e) => { if (e.data === 1) { const k = n; try { yt.unloadModule('captions'); } catch (_) {} setTimeout(() => { if (k === n) video.classList.add('is-on'); }, shown === n ? 0 : 3200); shown = n; } if (e.data === 0) next(); },
           onError: () => { if (++errors < clips.length) next(); }
         }
       });
