@@ -1,0 +1,79 @@
+(() => {
+  const toggle = document.querySelector('.nav__toggle');
+  const menu = document.getElementById('site-menu');
+  if (toggle && menu) {
+    const set = (open) => { toggle.setAttribute('aria-expanded', String(open)); menu.classList.toggle('is-open', open); };
+    toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { set(false); toggle.focus(); } });
+  }
+  /* videos */
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+  const player = (link, params) => {
+    const box = document.createElement('div'); box.className = 'player';
+    const f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + link.dataset.yt + '?' + new URLSearchParams({ autoplay: 1, playsinline: 1, rel: 0, ...params });
+    f.title = (link.getAttribute('aria-label') || 'Play video: trailer').replace('Play video: ', 'Video: ');
+    f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    box.append(f); return box;
+  };
+  document.querySelectorAll('a[data-yt]').forEach((link) => {
+    const holder = document.createElement('div'); holder.className = link.className.replace('video', '').trim();
+    let looping = false;
+    const show = (params) => { holder.replaceChildren(player(link, params)); link.replaceWith(holder); };
+    link.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault(); io2 && io2.disconnect(); show({}); holder.querySelector('iframe').focus();
+    });
+    let io2 = null;
+    if ('loop' in link.dataset && !calm && matchMedia('(min-width: 1024px)').matches && 'IntersectionObserver' in window) {
+      io2 = new IntersectionObserver((en) => {
+        const on = en[en.length - 1].isIntersecting;
+        if (on && !looping) { looping = true; show({ mute: 1, loop: 1, playlist: link.dataset.yt, start: link.dataset.loop }); io2.observe(holder); }
+        else if (!on && looping && !holder.contains(document.activeElement)) { looping = false; holder.replaceWith(link); io2.observe(link); }
+      }, { threshold: 0.6 });
+      io2.observe(link);
+    }
+  });
+
+  /* opening reel: short moments from the real trailers, one after another */
+  const reel = document.getElementById('reel');
+  if (reel && !calm) {
+    const clips = [
+      ['JrFEw-OiJsM', 32, 42, 'Ktrl Smash', 'Online arena brawler, Unity', 'ktrl-2.jpg'],
+      ['omyN94HxDB8', 79, 90, 'Space Wars', 'Multiplayer space prototype, Unreal', 'proto-space.jpg'],
+      ['NNx7tQpRFV0', 15, 29, 'The Cursed Hour', 'Co-op horror on Steam, Unreal', 'cursed-1-800.jpg'],
+      ['yQ0lV96mrG4', 24, 40, 'Vehicle Racing', 'Racing prototype, Unreal', 'proto-racing.jpg']
+    ];
+    const poster = reel.querySelector('.reel__poster'), video = reel.querySelector('.reel__video');
+    const name = reel.querySelector('b'), what = reel.querySelector('.reel__now span'), link = reel.querySelector('.reel__link'), btn = reel.querySelector('.reel__pause');
+    const dir = poster.getAttribute('src').replace(/[^/]*$/, '');
+    let n = 0, yt, paused = false, visible = true, errors = 0;
+    const label = () => { const c = clips[n]; name.textContent = c[3]; what.textContent = c[4]; link.href = 'https://www.youtube.com/watch?v=' + c[0]; poster.src = dir + c[5]; poster.alt = 'Gameplay from ' + c[3]; };
+    const load = () => { video.classList.remove('is-on'); label(); yt.loadVideoById({ videoId: clips[n][0], startSeconds: clips[n][1] }); };
+    const next = () => { n = (n + 1) % clips.length; load(); };
+    window.onYouTubeIframeAPIReady = () => {
+      yt = new YT.Player('reel-player', {
+        host: 'https://www.youtube-nocookie.com', videoId: clips[0][0],
+        playerVars: { autoplay: 1, mute: 1, controls: 0, playsinline: 1, rel: 0, disablekb: 1, fs: 0, iv_load_policy: 3, start: clips[0][1] },
+        events: {
+          onReady: () => { yt.mute(); yt.playVideo(); yt.getIframe().title = 'Gameplay reel'; yt.getIframe().tabIndex = -1; btn.hidden = false; setInterval(() => { if (!paused && visible && yt.getCurrentTime && yt.getVideoUrl().includes(clips[n][0]) && yt.getCurrentTime() >= clips[n][2]) next(); }, 250); },
+          onStateChange: (e) => { if (e.data === 1) setTimeout(() => video.classList.add('is-on'), 300); if (e.data === 0) next(); },
+          onError: () => { if (++errors < clips.length) next(); }
+        }
+      });
+    };
+    btn.addEventListener('click', () => { paused = !paused; paused ? yt.pauseVideo() : yt.playVideo(); btn.textContent = paused ? 'Play' : 'Pause'; });
+    new IntersectionObserver((en) => { visible = en[0].isIntersecting; if (yt && yt.pauseVideo && !paused) visible ? yt.playVideo() : yt.pauseVideo(); }, { threshold: 0.2 }).observe(reel);
+    const api = document.createElement('script'); api.src = 'https://www.youtube.com/iframe_api'; document.head.append(api);
+  }
+
+  const items = document.querySelectorAll('.reveal');
+  if (!items.length) return;
+  if (!('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('is-in')); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+  items.forEach((el) => io.observe(el));
+})();
